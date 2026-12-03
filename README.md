@@ -1,68 +1,72 @@
-# Smartphone-Based AI System for Automated Detection of Pinworm Eggs in Microscopy Images
-This repository contains the code accompanying the manuscript "Smartphone-Based artificial intelligence system for automated detection of pinworm eggs in microscopy images" (Muenjak J, Pongpanitanont P, Khampeeramao N, Thanchomnang T, Laymanivong S, Maleewong W, Janwan P).
 
-The system detects and localizes Enterobius vermicularis (pinworm) eggs in smartphone-captured microscopic images obtained via the Scotch tape technique, using a two-phase pipeline: (1) image classification and (2) patch-based multi-object detection.
+# Smartphone-based artificial intelligence system for automated detection of pinworm eggs in microscopy images
 
-Overview
-The pipeline follows a four-stage process:
-  1. Data acquisition — Microscopic images (4,080 × 2,296 px) captured at 400× magnification under Olympus CX31 microscope using a smartphone.
-  2. Data preprocessing — Cropping to 500 × 500 px patches, train/test split (80:20), and data augmentation, expanding the training set from 2,264 to 54,336 images.
-  3. Model training and selection — Four CNN architectures (Custom CNN, ResNet-50, MobileNet, DenseNet-121) trained and compared for binary classification (pinworm egg vs. artifact), evaluated with accuracy, precision, recall, F1-score, and AUC (Area under the curve of ROC).
-  4. Object detection — The best-performing lightweight model (MobileNet) integrated into a sliding-window patch search over full-resolution images, followed by Non-Maximum Suppression (NMS) and bounding-box merging to enable multi-object detection.
+This repository contains the code accompanying the manuscript entitled **"Smartphone-based artificial intelligence system for automated detection of pinworm eggs in microscopy images"** (Muenjak J, Pongpanitanont P, Khampeeramao N, Thanchomnang T, Yamasaki H, Maleewong W, Janwan P).
 
-## Repository Structure
+The proposed system detects and localizes *Enterobius vermicularis* (pinworm) eggs in smartphone-captured microscopic images obtained using the Scotch tape technique. The framework consists of two main phases: (1) image classification and (2) patch-based object detection and localization.
 
-> Update the tree below to match the actual folders/files in this repository.
+## Overview
 
-```
-EV_mobile.ipynb
-├── data_preprocessing/     # Image cropping, dataset splitting, augmentation scripts
-├── classification/         # Training/evaluation scripts for Custom CNN, ResNet-50, MobileNet, DenseNet-121
-├── evaluation/             # Metric computation (accuracy, precision, recall, F1 score, AUC)
+The proposed pipeline follows a four-stage process:
 
-EV_mobile_ObjectDetection.ipynb
-├── object_detection/       # Sliding-window patch search, NMS, bounding-box merging
-├── evaluation/             # Metric computation (mAP, IoU)
-├── requirements.txt        # Python dependencies
-└── README.md
-```
+1. **Data acquisition** — Microscopic images (4,080 × 2,296 pixels) were captured at 400× magnification using an Olympus CX31 compound light microscope equipped with a smartphone camera.
 
-## Requirements
+2. **Data preprocessing** — Images were cropped into 500 × 500-pixel patches and partitioned into training and testing subsets at an 80:20 ratio using stratified random sampling. Data augmentation expanded the training dataset from 2,264 to 54,336 images.
 
-- Python ≥ 3.x
-- TensorFlow / Keras (or PyTorch — specify which framework was used)
-- OpenCV, NumPy, scikit-learn, Matplotlib
-- Google Colaboratory or an equivalent GPU environment (models were trained on an NVIDIA Tesla T4)
+3. **Model training and evaluation** — Five CNN architectures (Custom CNN, ResNet-50, MobileNet, DenseNet-121, and the proposed EVDetNet) were trained and evaluated for binary classification (pinworm egg vs. artifact). Classification performance was assessed using five-fold cross-validation, accuracy, precision, recall, F1-score, and the area under the receiver operating characteristic curve (ROC-AUC).
 
-## Data
+4. **Object detection and localization** — All five trained CNN models were integrated into a patch-based sliding-window framework to detect and localize pinworm eggs in full-resolution microscopic images. The framework incorporates grayscale intensity screening, patch classification, non-maximum suppression (NMS), and connected bounding-box merging. Localization performance was evaluated using mean Intersection over Union (mIoU), mAP@0.50, and mAP@0.50:0.95.
 
-The image dataset used to train and evaluate the models is available at:
-- Zenodo: https://doi.org/10.5281/zenodo.21679591
+## Proposed Model: EVDetNet
 
-## Results Summary
+EVDetNet is a lightweight convolutional neural network specifically designed to distinguish *Enterobius vermicularis* eggs from morphologically similar artifacts in microscopic images.
 
-| Model | Accuracy | Precision | Recall | F1-score | AUC |
-|---|---|---|---|---|---|
-| Custom CNN | 0.97 | 0.97 | 0.97 | 0.97 | 0.97 |
-| ResNet-50 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
-| MobileNet | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
-| DenseNet-121 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
+The proposed architecture integrates:
 
-Object detection performance (n = 247 test images): mAP@0.50 = 91.07%, mAP@0.50:0.95 = 0.27, mean IoU = 0.59.
+- MobileNetV3Small backbone
+- Refractile Contour Stem
+- Lightweight Feature Pyramid Network (LightFPN)
+- Convolutional Block Attention Module (CBAM)
+- Multiscale Classification Head
 
-## Citation
+## Dataset
 
-If you use this code, please cite:
+The study comprises 3,077 original microscopic images, organized into two datasets.
 
-> Muenjak J, Pongpanitanont P, Khampeeramao N, Thanchomnang T, Laymanivong S, Maleewong W, Janwan P. Smartphone-Based artificial intelligence system for automated detection of pinworm eggs in microscopy images. 
+### 1. Image Classification Dataset (Cropped Images)
 
-## Ethics Statement
+A total of 2,830 cropped microscopic images (500 × 500 pixels):
 
-This study was approved by the Ethics Committee in Human Research, Walailak University (protocol code WUEC-23-051-01, approved 20 February 2023). The study’s purpose and procedures were explained to the participants prior to enrolment. Written informed consent was obtained from all participants and the parent or the legal guardian of the child before the study onset.
+- **class0_artifact:** 1,415 images
+- **class1_evegg:** 1,415 images
 
-## Contact
+Dataset partitioning:
 
-Corresponding author: Penchom Janwan — penchom.ja@wu.ac.th
-Department of Medical Technology, School of Allied Health Sciences, Walailak University, Nakhon Si Thammarat 80160, Thailand
+| Subset | Artifact | Pinworm egg | Total |
+|---|---:|---:|---:|
+| Training (80%) | 1,132 | 1,132 | 2,264 |
+| Testing (20%) | 283 | 283 | 566 |
+| Total | 1,415 | 1,415 | 2,830 |
 
+The training dataset was expanded to 54,336 images through data augmentation.
 
+### 2. Object Detection and Localization Dataset
+
+A total of 247 original, uncropped microscopic images (4,080 × 2,296 pixels), each containing one or more *Enterobius vermicularis* eggs.
+
+Ground-truth bounding boxes were manually annotated by medical technologists and used as the reference standard for evaluating object localization performance.
+
+The object localization dataset was maintained separately from the classification training and testing subsets.
+
+## Key Results
+
+- EVDetNet achieved the highest classification accuracy, precision, recall, and F1-score of 99.82%, with a ROC-AUC of 1.00.
+- EVDetNet achieved a mean five-fold cross-validation accuracy of 99.91 ± 0.12%.
+- DenseNet-121 achieved the highest object localization performance, with a mean IoU of 0.6121.
+- EVDetNet achieved a mean IoU of 0.6075 within the patch-based localization framework.
+
+## Intended Use
+
+This repository is intended to support research in deep learning, medical image analysis, automated parasite egg detection, and smartphone-assisted microscopy.
+
+The proposed framework is a research proof of concept and is not intended to replace professional laboratory diagnosis.
