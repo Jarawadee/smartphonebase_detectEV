@@ -1,72 +1,139 @@
-
-# Smartphone-based artificial intelligence system for automated detection of pinworm eggs in microscopy images
-
-This repository contains the code accompanying the manuscript entitled **"Smartphone-based artificial intelligence system for automated detection of pinworm eggs in microscopy images"** (Muenjak J, Pongpanitanont P, Khampeeramao N, Thanchomnang T, Yamasaki H, Maleewong W, Janwan P).
-
-The proposed system detects and localizes *Enterobius vermicularis* (pinworm) eggs in smartphone-captured microscopic images obtained using the Scotch tape technique. The framework consists of two main phases: (1) image classification and (2) patch-based object detection and localization.
+# EVDetNet: A Domain-Guided Geometric Feature Transformation Framework for Automated Enterobius vermicularis Egg Detection in Smartphone Microscopy
 
 ## Overview
 
-The proposed pipeline follows a four-stage process:
+This repository contains the source code accompanying the manuscript entitled **“EVDetNet: A Domain-Guided Geometric Feature Transformation Framework for Automated Enterobius vermicularis Egg Detection in Smartphone Microscopy.”**
 
-1. **Data acquisition** — Microscopic images (4,080 × 2,296 pixels) were captured at 400× magnification using an Olympus CX31 compound light microscope equipped with a smartphone camera.
+The proposed framework is designed to automatically classify and localize *Enterobius vermicularis* (pinworm) eggs in smartphone-acquired microscopy images obtained using the Scotch tape technique.
 
-2. **Data preprocessing** — Images were cropped into 500 × 500-pixel patches and partitioned into training and testing subsets at an 80:20 ratio using stratified random sampling. Data augmentation expanded the training dataset from 2,264 to 54,336 images.
+EVDetNet incorporates the concept of Expert Domain Transformation (EDT), which translates domain-specific parasitological knowledge into computational feature extraction mechanisms to enhance morphology-related representations within a convolutional neural network.
 
-3. **Model training and evaluation** — Five CNN architectures (Custom CNN, ResNet-50, MobileNet, DenseNet-121, and the proposed EVDetNet) were trained and evaluated for binary classification (pinworm egg vs. artifact). Classification performance was assessed using five-fold cross-validation, accuracy, precision, recall, F1-score, and the area under the receiver operating characteristic curve (ROC-AUC).
+## Authors
 
-4. **Object detection and localization** — All five trained CNN models were integrated into a patch-based sliding-window framework to detect and localize pinworm eggs in full-resolution microscopic images. The framework incorporates grayscale intensity screening, patch classification, non-maximum suppression (NMS), and connected bounding-box merging. Localization performance was evaluated using mean Intersection over Union (mIoU), mAP@0.50, and mAP@0.50:0.95.
+Jarawadee Muenjak, Pongphan Pongpanitanont, Natthida Khampeeramao, Tongjit Thanchomnang, Sakhone Laymanivong, Wanchai Maleewong, and Penchom Janwan.
 
-## Proposed Model: EVDetNet
+## Project Workflow
 
-EVDetNet is a lightweight convolutional neural network specifically designed to distinguish *Enterobius vermicularis* eggs from morphologically similar artifacts in microscopic images.
+The proposed framework consists of four main stages:
 
-The proposed architecture integrates:
+1. **Data acquisition:** Microscopic images were acquired using an Olympus CX31 light microscope at 400× magnification and a smartphone camera, producing images with a resolution of 4,080 × 2,296 pixels.
+
+2. **Data preprocessing:** Images were cropped into 500 × 500-pixel patches and divided into training and testing subsets using an 80:20 stratified split. Data augmentation expanded the training dataset from 2,264 to 54,336 images.
+
+3. **Model development and classification:** Five CNN architectures were developed and evaluated for binary classification of pinworm eggs and background artifacts.
+
+4. **Patch-based object detection:** Trained classification models were integrated into a sliding-window framework to detect and localize pinworm eggs in full-resolution microscopy images.
+
+## Model Architectures
+
+The following CNN architectures are included:
+
+- Custom CNN
+- ResNet-50
+- MobileNet
+- DenseNet-121
+- EVDetNet (proposed model)
+
+The proposed EVDetNet architecture comprises five principal components:
 
 - MobileNetV3Small backbone
 - Refractile Contour Stem
 - Lightweight Feature Pyramid Network (LightFPN)
 - Convolutional Block Attention Module (CBAM)
-- Multiscale Classification Head
+- Multiscale classification head
 
-## Dataset
+## Repository Contents
 
-The study comprises 3,077 original microscopic images, organized into two datasets.
+| File | Description |
+|---|---|
+| Model_EVDetNet_(Image_classification)_2026_12_10.ipynb | Data preprocessing, augmentation, model development, training, cross-validation, and image classification evaluation. |
+| Model_EVDetNet_(Object_detection)_2026_12_10.ipynb | Patch-based sliding-window detection, bounding-box post-processing, localization evaluation, and statistical comparison. |
 
-### 1. Image Classification Dataset (Cropped Images)
+## Dataset Summary
 
-A total of 2,830 cropped microscopic images (500 × 500 pixels):
+The study uses two datasets:
 
-- **class0_artifact:** 1,415 images
-- **class1_evegg:** 1,415 images
+- **Image classification dataset:** 2,830 cropped microscopy images, comprising 1,415 pinworm egg images and 1,415 artifact images.
+- **Object detection evaluation dataset:** 247 uncropped microscopy images containing one or more pinworm eggs, with expert-annotated ground-truth bounding boxes.
 
-Dataset partitioning:
+The classification dataset was divided into 2,264 training images and 566 independent test images.
 
-| Subset | Artifact | Pinworm egg | Total |
-|---|---:|---:|---:|
-| Training (80%) | 1,132 | 1,132 | 2,264 |
-| Testing (20%) | 283 | 283 | 566 |
-| Total | 1,415 | 1,415 | 2,830 |
+## Experimental Configuration
 
-The training dataset was expanded to 54,336 images through data augmentation.
+| Parameter | Configuration |
+|---|---|
+| Development platform | Google Colaboratory |
+| GPU | NVIDIA Tesla T4 |
+| Model input size | 64 × 64 × 3 |
+| Training epochs | 100 |
+| Batch size | 100 |
+| Validation split | 0.20 |
+| Cross-validation | Five-fold |
+| Sliding-window size | 500 × 500 pixels |
+| Sliding-window stride | 50 pixels |
+| Classification confidence threshold | 0.95 |
+| NMS IoU threshold | 0.10 |
 
-### 2. Object Detection and Localization Dataset
+## Software Requirements
 
-A total of 247 original, uncropped microscopic images (4,080 × 2,296 pixels), each containing one or more *Enterobius vermicularis* eggs.
+- Python
+- TensorFlow
+- Keras
+- OpenCV
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- SciPy
 
-Ground-truth bounding boxes were manually annotated by medical technologists and used as the reference standard for evaluating object localization performance.
+## Usage
 
-The object localization dataset was maintained separately from the classification training and testing subsets.
+1. Download the source code and the corresponding microscopy image datasets.
+2. Upload the datasets to Google Drive.
+3. Open the image classification notebook in Google Colaboratory.
+4. Enable GPU acceleration and mount Google Drive.
+5. Modify the dataset and output paths according to the local directory structure.
+6. Execute the classification notebook to train and evaluate the CNN models.
+7. Save the trained model weights.
+8. Open the object detection notebook and configure the paths to the trained models, full-resolution microscopy images, and expert-annotated reference images.
+9. Execute the detection and evaluation procedures.
+
+## Evaluation Metrics
+
+Image classification performance is evaluated using accuracy, precision, recall, F1-score, confusion matrices, and ROC-AUC.
+
+Object detection performance is evaluated using intersection over union (IoU), mean average precision at an IoU threshold of 0.50 (mAP@0.50), and mean average precision across IoU thresholds from 0.50 to 0.95 (mAP@0.50:0.95).
 
 ## Key Results
 
-- EVDetNet achieved the highest classification accuracy, precision, recall, and F1-score of 99.82%, with a ROC-AUC of 1.00.
-- EVDetNet achieved a mean five-fold cross-validation accuracy of 99.91 ± 0.12%.
-- DenseNet-121 achieved the highest object localization performance, with a mean IoU of 0.6121.
-- EVDetNet achieved a mean IoU of 0.6075 within the patch-based localization framework.
+EVDetNet achieved 99.82% accuracy, precision, recall, and F1-score, with a ROC-AUC of 1.00 on the independent classification test set.
 
-## Intended Use
+For full-frame object detection, EVDetNet achieved a reported mean IoU of 0.6075, demonstrating competitive localization performance compared with DenseNet-121 and MobileNet.
 
-This repository is intended to support research in deep learning, medical image analysis, automated parasite egg detection, and smartphone-assisted microscopy.
+## Ethical Approval
 
-The proposed framework is a research proof of concept and is not intended to replace professional laboratory diagnosis.
+The study was approved by the Ethics Committee in Human Research, Walailak University, Thailand (Protocol No. WUEC-23-051-01, approved on February 20, 2023). Written informed consent was obtained from the parents or legal guardians of participating children before specimen collection.
+
+## Funding
+
+This work was supported by:
+
+- Walailak University Graduate Scholarships (Grant 09/2025).
+- Walailak University Graduate Research Fund (Grant CGS-RF-2026/11).
+- National Research Council of Thailand (NRCT), High-Potential Research Team Grant Program (Contract N42A670561).
+
+## Citation
+
+If you use this code or framework in your research, please cite the associated manuscript and repository record once their permanent bibliographic information and DOI become available.
+
+## Contact
+
+**Corresponding author:** Penchom Janwan
+
+Walailak University, Thailand
+
+Email: penchom.ja@wu.ac.th
+
+## Disclaimer
+
+This framework was developed for research purposes and has not been established as a standalone clinical diagnostic system.
